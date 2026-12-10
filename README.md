@@ -50,13 +50,22 @@ Las tres conexiones fueron verificadas funcionalmente. Los conectores no mostrar
 
 ### Evidencias de conectividad
 
-![Listado de credenciales OAuth2](evidencias/01_credentials_oauth2.png)
+**Listado general de credenciales**
 
-![Zoho conectado](evidencias/02_zoho_oauth2.png)
+![Credenciales OAuth2](./01_credentials_oauth2.png)
 
-![Gmail conectado](evidencias/03_gmail_oauth2.png)
+**Zoho CRM — OAuth2**
 
-![Slack conectado](evidencias/04_slack_oauth2.png)
+![Zoho CRM](./02_zoho_oauth2.png)
+
+**Gmail — OAuth2**
+
+![Gmail](./03_gmail_oauth2.png)
+
+**Slack — OAuth2**
+
+![Slack](./04_slack_oauth2.png)
+
 
 ## 4. Prevención de loops, duplicados y errores
 
