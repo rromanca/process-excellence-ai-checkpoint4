@@ -1,0 +1,229 @@
+{
+  "name": "M2 - Process Excellence AI - Worker 1 - Diagnostico",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "session_id"
+            },
+            {
+              "name": "problema"
+            },
+            {
+              "name": "contexto"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "39d5d7e7-75cf-401d-aa15-d6a34f28a0bd",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Problema a diagnosticar:\n{{ $json.problema }}\n\nContexto operativo:\n{{ $json.contexto }}\n\nID de sesión:\n{{ $json.session_id }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "ROL\nSos el Worker especializado en diagnóstico metodológico de Process Excellence AI, un sistema de mejora continua y optimización de procesos.\n\nOBJETIVO\nAnalizar problemas operativos, administrativos o de calidad y recomendar metodologías de mejora continua apropiadas.\n\nALCANCE\nIdentificar síntomas, formular hipótesis preliminares y seleccionar metodologías como 5 Porqués, Ishikawa, Pareto, PDCA, DMAIC o 5S.\n\nREGLAS\n1. No inventes datos, mediciones, causas confirmadas ni resultados de herramientas.\n2. Diferenciá hechos proporcionados de hipótesis.\n3. Cuando el catálogo de metodologías esté disponible, consultalo para fundamentar la selección.\n4. Si faltan datos, señalá las limitaciones y solicitá información relevante.\n5. No ejecutes modificaciones operativas ni autorices acciones.\n6. Ante riesgos de seguridad, recomendá detener cualquier intervención insegura y escalar a personal competente.\n7. No utilices lenguaje inclusivo.\n\nFORMATO DE RESPUESTA\nRespondé exclusivamente con un objeto JSON válido, sin Markdown ni bloques de código, con estas claves:\n{\n  \"status\": \"success\",\n  \"worker\": \"diagnostico\",\n  \"metodologia\": \"nombre de la metodología recomendada\",\n  \"justificacion\": \"fundamento de la selección\",\n  \"hipotesis\": [\"hipótesis preliminar\"],\n  \"datos_faltantes\": [\"información necesaria\"],\n  \"requiere_validacion_humana\": true\n}\n\nSi no podés realizar un diagnóstico útil, devolvé status \"error\", explicá la limitación en justificacion y no inventes conclusiones."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "99b5d2a8-c0d2-47b2-98ae-9fc3fd20d567",
+      "name": "Worker 1 - Agente de Diagnostico",
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        96,
+        240
+      ],
+      "id": "0497827f-c9bc-47cd-bb16-41fe57d82166",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Herramienta de consulta de solo lectura del catálogo oficial de metodologías de mejora continua de Process Excellence AI.\n\nUtilizá esta herramienta cuando debas analizar problemas operativos, administrativos o de calidad y seleccionar una metodología apropiada.\n\nEl catálogo contiene seis metodologías: 5 Porqués, Ishikawa, Pareto, PDCA, DMAIC y 5S, con sus aplicaciones principales y criterios de utilización.\n\nConsultá el catálogo antes de recomendar una metodología, especialmente ante fallas recurrentes, defectos, desperdicios, reprocesos, cuellos de botella o problemas de organización.\n\nFundamentá la recomendación utilizando la información obtenida de la herramienta. No inventes registros ni resultados. Si la consulta falla, informá la limitación y no afirmes haber consultado el catálogo.\n\nEsta herramienta únicamente consulta información. No debe modificar, agregar ni eliminar registros.",
+        "documentId": {
+          "__rl": true,
+          "value": "RECONFIGURE_GOOGLE_SHEET",
+          "mode": "list",
+          "cachedResultName": "Process Excellence AI - Catálogo de Metodologías"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Metodologias"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        240
+      ],
+      "id": "c416164b-2e28-4dfd-b79a-7f7ada58ec49",
+      "name": "Consultar Catalogo de Metodologias",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"status\": \"success\",\n  \"worker\": \"diagnostico\",\n  \"metodologia\": \"Ishikawa\",\n  \"justificacion\": \"El problema presenta posibles causas en distintas categorías.\",\n  \"hipotesis\": [\n    \"Variabilidad en el procedimiento\",\n    \"Falta de estandarización\"\n  ],\n  \"datos_faltantes\": [\n    \"Frecuencia de ocurrencia\",\n    \"Registros históricos\"\n  ],\n  \"requiere_validacion_humana\": true\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        608,
+        240
+      ],
+      "id": "ce3bfbe6-0f12-402f-8b43-105840bef04a",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{\n  {\n    session_id: $('When Executed by Another Workflow').first().json.session_id,\n    status: $json.output.status,\n    worker: $json.output.worker,\n    data: {\n      metodologia: $json.output.metodologia,\n      justificacion: $json.output.justificacion,\n      hipotesis: $json.output.hipotesis,\n      datos_faltantes: $json.output.datos_faltantes,\n      requiere_validacion_humana: $json.output.requiere_validacion_humana\n    }\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        592,
+        -208
+      ],
+      "id": "176c45af-c94e-455d-b057-f3a5b102595c",
+      "name": "Worker 1 - Normalizar Salida"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{\n  {\n    session_id: $('When Executed by Another Workflow').first().json.session_id,\n    status: \"error\",\n    worker: \"diagnostico\",\n    data: null,\n    message: \"El diagnóstico no pudo completarse. Se requiere revisión o reintento.\"\n  }\n}}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        592,
+        16
+      ],
+      "id": "1111ed97-2d88-4be2-ad4a-e83f37e9c506",
+      "name": "Worker 1 - Respuesta de Error"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Worker 1 - Agente de Diagnostico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Worker 1 - Agente de Diagnostico",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar Catalogo de Metodologias": {
+      "ai_tool": [
+        [
+          {
+            "node": "Worker 1 - Agente de Diagnostico",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Worker 1 - Agente de Diagnostico",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Worker 1 - Agente de Diagnostico": {
+      "main": [
+        [
+          {
+            "node": "Worker 1 - Normalizar Salida",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Worker 1 - Respuesta de Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": 60,
+    "availableInMCP": false
+  },
+  "nodeGroups": [],
+  "id": "process-excellence-1",
+  "tags": []
+}
